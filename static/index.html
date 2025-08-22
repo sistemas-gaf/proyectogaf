@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Módulo Contenedores - GAF</title>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <link rel="stylesheet" src="/static/styles.css">
+
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --sidebar-bg: #212529;
+            --sidebar-text: #adb5bd;
+            --border-color: #dee2e6;
+            --background-color: #f8f9fa;
+            --sidebar-width: 250px;
+            --sidebar-width-collapsed: 80px;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            margin: 0;
+            background-color: var(--background-color);
+            color: #333;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+
+
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            transition: width 0.3s ease-in-out;
+            white-space: nowrap;
+            overflow-x: hidden;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            opacity: 1;
+            transition: opacity 0.3s;
+        }
+
+        #sidebar-toggle {
+            background: none;
+            border: none;
+            color: var(--sidebar-text);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 0.75rem 1rem;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-nav a.active {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav-text {
+            opacity: 1;
+            transition: opacity 0.2s;
+        }
+
+        body.sidebar-collapsed .sidebar {
+            width: var(--sidebar-width-collapsed);
+        }
+
+        body.sidebar-collapsed .sidebar-logo,
+        body.sidebar-collapsed .nav-text {
+            opacity: 0;
+            pointer-events: none;
+            width: 0;
+        }
+
+        body.sidebar-collapsed .sidebar-header {
+            justify-content: center;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: white;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .header-search input {
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 0.5rem;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .master-detail-wrapper {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+            background-color: white;
+        }
+
+        .master-pane {
+            width: 350px;
+            flex-shrink: 0;
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .master-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .master-header .btn-new {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .master-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            overflow-y: auto;
+        }
+
+        .master-list-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .master-list-item.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .master-list-item strong {
+            display: block;
+            font-size: 1.1rem;
+        }
+
+        .master-list-item span {
+            color: #6c757d;
+        }
+
+        .master-list-item.active span {
+            color: #e0e0e0;
+        }
+
+        .detail-pane {
+            flex-grow: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* --- ESTILOS MEJORADOS PARA BOTONES DE ACCIÓN --- */
+        .detail-actions button {
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 10px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-actions button:hover {
+            opacity: 0.9;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /*Botones de Guardar o Cancelar al agregar un neuvo contenedor*/
+        .btn-save {
+            background-color: #00aa39;
+            border: 1px solid transparent;
+            border-radius: 1.5rem !important;
+            box-sizing: border-box;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: "Basier circle", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1;
+            padding: 0.7rem 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            transition: all .2s ease-in-out;
+            box-shadow: 0px 1px 2px rgba(166, 175, 195, 0.25);
+            user-select: none;
+        }
+
+        .btn-save:hover {
+            background-color: #e2e8f0;
+            color: #00aa39;
+            border: 1px solid #00aa39;
+        }
+
+        /* Cuando lo presionas (active) */
+        .btn-save:active {
+            border-color: #00aa39;
+            /* línea alrededor */
+            box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.3);
+            /* glow azul */
+            background-color: #f0f8ff;
+            color: #00aa39;
+        }
+
+        /* Ícono */
+        .btn-save svg {
+            width: 1rem;
+            height: 1rem;
+            stroke: currentColor;
+        }
+
+
+
+
+        .btn-cancel {
+            background-color: #ff0000;
+            border: 1px solid transparent;
+            border-radius: 1.5rem !important;
+            box-sizing: border-box;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: "Basier circle", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1;
+            padding: 0.7rem 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            transition: all .2s ease-in-out;
+            box-shadow: 0px 1px 2px rgba(166, 175, 195, 0.25);
+            user-select: none;
+        }
+
+        .btn-cancel:hover {
+            background-color: #e2e8f0;
+            color: #ff0000;
+            border: 1px solid #ff0000;
+        }
+
+        .detail-actions button:hover {
+            opacity: 0.9;
+        }
+
+        .detail-actions button:active {
+            transform: scale(0.98);
+            /* Efecto al presionar */
+        }
+
+        #edit-btn {
+            background-color: #0077ff;
+            border: 2px solid transparent;
+            border-radius: 1.5rem;
+            box-sizing: border-box;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: "Basier circle", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1;
+            padding: 0.7rem 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            transition: all .2s ease-in-out;
+            box-shadow: 0px 1px 2px rgba(166, 175, 195, 0.25);
+            user-select: none;
+        }
+
+        /* Hover */
+        #edit-btn:hover {
+            background-color: #e2e8f0;
+            color: #0077ff;
+            border: 2px solid #0077ff;
+        }
+
+        /* Cuando lo presionas (active) */
+        #edit-btn:active {
+            border-color: #0077ff;
+            /* línea alrededor */
+            box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.3);
+            /* glow azul */
+            background-color: #f0f8ff;
+            color: #0077ff;
+        }
+
+        /* Ícono */
+        #edit-btn svg {
+            width: 1rem;
+            height: 1rem;
+            stroke: currentColor;
+        }
+
+        @media (min-width: 768px) {
+            .button-81 {
+                font-size: 1.125rem;
+                padding: 1rem 2rem;
+            }
+        }
+
+        /* Botón de Guardar */
+        #save-btn {
+            background-color: #00aa39;
+            border: 2px solid transparent;
+            border-radius: 1.5rem;
+            box-sizing: border-box;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: "Basier circle", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1;
+            padding: 0.7rem 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            transition: all .2s ease-in-out;
+            box-shadow: 0px 1px 2px rgba(166, 175, 195, 0.25);
+            user-select: none;
+        }
+
+        #save-btn:hover {
+            background-color: #e2e8f0;
+            color: #00aa39;
+            border: 2px solid #00aa39;
+        }
+
+        #save-btn:active {
+            border-color: #00aa39;
+            /* línea alrededor */
+            box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.3);
+            /* glow azul */
+            background-color: #f0f8ff;
+            color: #00aa39;
+        }
+
+        #save-btn svg {
+            width: 1rem;
+            height: 1rem;
+            stroke: currentColor;
+        }
+
+        /* Botón de Cancelar */
+        #cancel-btn {
+            background-color: #ff0000;
+            border: 2px solid transparent;
+            border-radius: 1.5rem;
+            box-sizing: border-box;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: "Basier circle", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1;
+            padding: 0.7rem 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            transition: all .2s ease-in-out;
+            box-shadow: 0px 1px 2px rgba(166, 175, 195, 0.25);
+            user-select: none;
+        }
+
+        #cancel-btn:hover {
+            background-color: #e2e8f0;
+            color: #ff0000;
+            border: 2px solid #ff0000;
+        }
+
+        #cancel-btn:active {
+            border-color: #ff0000;
+            /* línea alrededor */
+            box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.3);
+            /* glow azul */
+            background-color: #f0f8ff;
+            color: #ff0000;
+        }
+
+        #cancel-btn svg {
+            width: 1rem;
+            height: 1rem;
+            stroke: currentColor;
+        }
+
+        #new-btn {
+            background-color: #00aa39;
+            border: 2px solid transparent;
+            border-radius: 1.5rem;
+            box-sizing: border-box;
+            color: #ffffff;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: "Basier circle", -apple-system, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1;
+            padding: 0.7rem 0.8rem;
+            text-align: center;
+            text-decoration: none;
+            transition: all .2s ease-in-out;
+            box-shadow: 0px 1px 2px rgba(166, 175, 195, 0.25);
+            user-select: none;
+        }
+
+        #new-btn:hover {
+            background-color: #e2e8f0;
+            color: #00aa39;
+            border: 2px solid #00aa39;
+        }
+
+        #new-btn:active {
+            border-color: #00aa39;
+            /* línea alrededor */
+            box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.3);
+            /* glow azul */
+            background-color: #f0f8ff;
+            color: #00aa39;
+        }
+
+        #new-btn svg {
+            width: 1rem;
+            height: 1rem;
+            stroke: currentColor;
+        }
+
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .detail-field label {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+            display: block;
+        }
+
+        .detail-field input {
+            font-size: 1rem;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid transparent;
+            background-color: transparent;
+        }
+
+        .detail-field input:disabled {
+            color: #212529;
+            font-weight: 500;
+            background-color: #e9ecef;
+            border-color: #e9ecef;
+        }
+
+        .edit-mode .detail-field input:not(:disabled) {
+            border-color: #ced4da;
+            background-color: white;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #6c757d;
+            padding-top: 5rem;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 25px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        .modal-footer {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+        .modal-footer button {
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+        }
+
+        @media (max-width: 992px) {
+            .master-detail-wrapper {
+                flex-direction: column;
+            }
+
+            .master-pane {
+                width: 100%;
+                height: 40vh;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .detail-pane {
+                height: 60vh;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h3 class="sidebar-logo">GAF BD</h3>
+            <button id="sidebar-toggle">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            </button>
+        </div>
+        <ul class="sidebar-nav">
+            <li><a href="#"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg><span class="nav-text">Servicios</span></a></li>
+            <li><a href="#" class="active"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+                        </path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg><span class="nav-text">Contenedores</span></a></li>
+        </ul>
+    </aside>
+
+    <div class="main-container">
+        <header class="main-header"> </header>
+        <main class="master-detail-wrapper">
+            <div class="master-pane">
+                <div class="master-header">
+                    <span>Registros: <strong id="record-count">0</strong></span>
+                    <button id="new-btn" class="btn-new">+ Nuevo</button>
+                </div>
+                <ul id="container-list" class="master-list"></ul>
+            </div>
+            <div id="detail-pane" class="detail-pane">
+                <div id="detail-view" class="hidden">
+                    <div class="detail-header">
+                        <h2 id="detail-title"></h2>
+
+                        <div class="detail-actions">
+                            <button id="edit-btn" class="btn-primary hidden">
+                                <i data-feather="edit-2"></i> Editar
+                            </button>
+                            <button id="save-btn" class="btn-success hidden">
+                                <i data-feather="save"></i> Actualizar
+                            </button>
+                            <button id="cancel-btn" class="btn-danger hidden">
+                                <i data-feather="x-circle"></i> Cancelar
+                            </button>
+                        </div>
+
+                    </div>
+                    <form id="detail-form">
+                        <div class="detail-grid"></div>
+                    </form>
+                </div>
+                <div id="placeholder" class="placeholder">
+                    <h2>Selecciona un contenedor de la lista para ver sus detalles.</h2>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="form-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title"></h2>
+                <button class="close-btn">&times;</button>
+            </div>
+            <form id="modal-form">
+                <div class="form-group"><label for="modal-field-contenedor">Contenedor</label><input type="text"
+                        id="modal-field-contenedor" required></div>
+                <div class="form-group"><label for="modal-field-titulo">Título</label><input type="text"
+                        id="modal-field-titulo"></div>
+                <div class="form-group"><label for="modal-field-cliente">Cliente</label><input type="text"
+                        id="modal-field-cliente"></div>
+                <div class="form-group"><label for="modal-field-naviera">Naviera</label><input type="text"
+                        id="modal-field-naviera"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel">Cancelar</button>
+                    <button type="submit" class="btn-save">Crear </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const API_URL = "http://127.0.0.1:8000";
+            const containerListEl = document.getElementById('container-list');
+            const recordCountEl = document.getElementById('record-count');
+            const detailViewEl = document.getElementById('detail-view');
+            const placeholderEl = document.getElementById('placeholder');
+            const detailGridEl = document.querySelector('#detail-form .detail-grid');
+            const detailTitleEl = document.getElementById('detail-title');
+            const detailForm = document.getElementById('detail-form');
+
+            const editBtn = document.getElementById('edit-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const cancelBtn = document.getElementById('cancel-btn');
+            const sidebarToggle = document.getElementById('sidebar-toggle');
+            const newBtn = document.getElementById('new-btn');
+
+            const modal = document.getElementById('form-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalForm = document.getElementById('modal-form');
+            const closeModalBtn = document.querySelector("#form-modal .close-btn");
+            const cancelModalBtn = document.querySelector("#form-modal .btn-cancel");
+
+            let allEmbarques = [];
+            let embarqueSeleccionado = null;
+            let editId = null;
+
+            async function cargarDatos() {
+                try {
+                    const response = await fetch(`${API_URL}/embarques/`);
+                    if (!response.ok) throw new Error('Error de red');
+                    allEmbarques = await response.json();
+                    renderizarLista(allEmbarques);
+                    placeholderEl.classList.remove('hidden');
+                    detailViewEl.classList.add('hidden');
+                } catch (error) {
+                    console.error("Error al cargar datos:", error);
+                    placeholderEl.innerHTML = `<h2 style="color: red;">Error al cargar datos.</h2><p>Asegúrate de que el servidor de la API esté corriendo.</p>`;
+                }
+            }
+
+            function renderizarLista(embarques) {
+                containerListEl.innerHTML = "";
+                recordCountEl.textContent = embarques.length;
+                embarques.forEach(e => {
+                    const item = document.createElement('li');
+                    item.className = 'master-list-item';
+                    item.dataset.id = e.id;
+                    item.innerHTML = `<strong>${e.contenedor || 'N/A'}</strong><span>${e.cliente || 'Sin cliente'}</span>`;
+                    containerListEl.appendChild(item);
+                });
+            }
+
+            function mostrarDetalle(id) {
+                embarqueSeleccionado = allEmbarques.find(e => e.id === id);
+                if (!embarqueSeleccionado) return;
+
+                detailTitleEl.textContent = `Detalles: ${embarqueSeleccionado.contenedor}`;
+
+                const campos = {
+                    'contenedor': 'Contenedor', 'cliente': 'Cliente',
+                    'titulo': 'Título', 'naviera': 'Naviera'
+                };
+
+                detailGridEl.innerHTML = '';
+                for (const [key, label] of Object.entries(campos)) {
+                    const value = embarqueSeleccionado[key];
+                    const fieldId = `field-detail-${key}`;
+                    detailGridEl.innerHTML += `<div class="detail-field"><label for="${fieldId}">${label}</label><input type="text" id="${fieldId}" value="${value || ''}" disabled></div>`;
+                }
+
+                placeholderEl.classList.add('hidden');
+                detailViewEl.classList.remove('hidden');
+
+                document.querySelectorAll('.master-list-item').forEach(item => item.classList.remove('active'));
+                containerListEl.querySelector(`[data-id='${id}']`).classList.add('active');
+                cambiarModo('vista');
+            }
+
+            function cambiarModo(modo) {
+                const inputs = detailGridEl.querySelectorAll('input');
+                if (modo === 'vista') {
+                    inputs.forEach(input => input.disabled = true);
+                    editBtn.classList.remove('hidden');
+                    saveBtn.classList.add('hidden');
+                    cancelBtn.classList.add('hidden');
+                } else if (modo === 'edicion') {
+                    inputs.forEach(input => input.disabled = false);
+                    editBtn.classList.add('hidden');
+                    saveBtn.classList.remove('hidden');
+                    cancelBtn.classList.remove('hidden');
+                }
+            }
+
+            function abrirModalParaCrear() {
+                modalForm.reset();
+                modalTitle.textContent = 'Crear Nuevo Contenedor';
+                editId = null;
+                modal.style.display = 'flex';
+            }
+
+            function cerrarModal() {
+                modal.style.display = 'none';
+            }
+
+            // --- EVENT LISTENERS ---
+            containerListEl.addEventListener('click', (event) => {
+                const item = event.target.closest('.master-list-item');
+                if (item) mostrarDetalle(parseInt(item.dataset.id));
+            });
+
+            editBtn.addEventListener('click', () => cambiarModo('edicion'));
+            cancelBtn.addEventListener('click', () => mostrarDetalle(embarqueSeleccionado.id));
+            sidebarToggle.addEventListener('click', () => document.body.classList.toggle('sidebar-collapsed'));
+            newBtn.addEventListener('click', abrirModalParaCrear);
+            closeModalBtn.addEventListener('click', cerrarModal);
+            cancelModalBtn.addEventListener('click', cerrarModal);
+            window.onclick = (event) => { if (event.target == modal) cerrarModal(); }
+
+            // **CORRECCIÓN: CONECTAR EL BOTÓN GUARDAR DEL DETALLE**
+            saveBtn.addEventListener('click', () => {
+                // Hacemos que el botón 'Guardar' actúe como un botón de envío para el formulario
+                detailForm.dispatchEvent(new Event('submit', { cancelable: true }));
+            });
+
+            detailForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                if (!embarqueSeleccionado) return;
+
+                const id = embarqueSeleccionado.id;
+                const datosActualizados = {};
+                const inputs = detailGridEl.querySelectorAll('input');
+
+                inputs.forEach(input => {
+                    const key = input.id.replace('field-detail-', '');
+                    datosActualizados[key] = input.value;
+                });
+
+                try {
+                    const response = await fetch(`${API_URL}/embarques/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(datosActualizados)
+                    });
+                    if (response.ok) {
+                        showToast("success", "Actualización Exitosa", `El contenedor ${id} fue actualizado correctamente.`);
+                        await cargarDatos();
+                        mostrarDetalle(id);
+                    } else {
+                        showToast("error", "Error", "No se pudo actualizar el contenedor.");
+                    }
+                } catch (error) {
+                    showToast("error", "Error de Conexión", "No se pudo conectar con el servidor.");                }
+            });
+
+            modalForm.addEventListener('submit', async function (event) {
+                event.preventDefault();
+                const data = {
+                    contenedor: document.getElementById('modal-field-contenedor').value,
+                    titulo: document.getElementById('modal-field-titulo').value,
+                    cliente: document.getElementById('modal-field-cliente').value,
+                    naviera: document.getElementById('modal-field-naviera').value,
+                };
+                try {
+                    const response = await fetch(`${API_URL}/embarques/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    if (response.status === 201) {
+                        alert(`Embarque creado con éxito.`);
+                        cerrarModal();
+                        await cargarDatos();
+                    } else { alert('Error al guardar.'); }
+                } catch (error) { console.error('Error al guardar:', error); }
+            });
+
+            cargarDatos();
+            feather.replace();
+        });
+    </script>
+
+    <script src="./script.js"></script>
+    <!-- Contenedor de notificaciones -->
+    <div id="toast-container"></div>
+
+</body>
+
+</html>
